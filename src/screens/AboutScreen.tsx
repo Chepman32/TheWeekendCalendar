@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, Linking } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const AboutScreen = () => {
   const openLink = (url: string) => {
@@ -7,7 +8,8 @@ const AboutScreen = () => {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.appName}>The Weekend Calendar</Text>
         <Text style={styles.tagline}>Plan Your Long Weekends Like a Pro</Text>
@@ -60,11 +62,15 @@ const AboutScreen = () => {
         <Text style={styles.sectionTitle}>Version</Text>
         <Text style={styles.version}>1.0.0</Text>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',

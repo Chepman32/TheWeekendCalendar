@@ -1,27 +1,46 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { useThemeContext } from '../components/ThemeContext';
+import useTranslation from '../hooks/useTranslation';
 
 const HomeScreen = () => {
   const navigation = useNavigation();
+  const { colors } = useThemeContext();
+  const { t } = useTranslation();
+
+  // Safely get translations with fallbacks
+  const getText = (key: string, fallback: string = key) => {
+    try {
+      return t ? t(key) : fallback;
+    } catch (error) {
+      console.warn('Translation error for key:', key, error);
+      return fallback;
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome to The Weekend Calendar</Text>
-      <Text style={styles.subtitle}>
-        Discover upcoming public holidays and plan your long weekends
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <Text style={[styles.title, { color: colors.text }]}>
+        {getText('welcome', 'Welcome')} {getText('appName', 'The Weekend Calendar')}
       </Text>
-      
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        {getText('tagline', 'Plan Your Long Weekends Like a Pro')}
+      </Text>
+
       <TouchableOpacity
-        style={styles.button}
+        style={[styles.button, { backgroundColor: colors.primary }]}
         onPress={() => {
           // Navigate to the Countries tab in the nested navigator
           navigation.navigate('MainTabs', { screen: 'Countries' });
         }}
       >
-        <Text style={styles.buttonText}>Get Started</Text>
+        <Text style={[styles.buttonText, { color: colors.card }]}>
+          {getText('selectCountry', 'Select a Country')}
+        </Text>
       </TouchableOpacity>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -31,23 +50,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#f5f5f5',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
     marginBottom: 10,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
     textAlign: 'center',
     marginBottom: 30,
   },
   button: {
-    backgroundColor: '#007AFF',
     paddingHorizontal: 30,
     paddingVertical: 15,
     borderRadius: 30,
@@ -58,7 +73,6 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
   },
   buttonText: {
-    color: 'white',
     fontSize: 18,
     fontWeight: '600',
   },

@@ -1,5 +1,18 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
+
+// AsyncStorage import with fallback
+let AsyncStorage: any = null;
+try {
+  AsyncStorage = require('@react-native-async-storage/async-storage').default;
+} catch (e) {
+  // Fallback for when AsyncStorage is not available (e.g., during development)
+  AsyncStorage = {
+    getItem: async () => null,
+    setItem: async () => null,
+    removeItem: async () => null,
+  };
+}
 
 // Define the types for our store
 interface Country {
@@ -43,7 +56,7 @@ const useAppStore = create<AppState>()(
       language: 'en',
       notificationsEnabled: true,
       hapticsEnabled: true,
-      
+
       // Actions
       setSelectedCountry: (country) => set({ selectedCountry: country }),
       setWeekends: (weekends) => set({ weekends }),
@@ -54,12 +67,17 @@ const useAppStore = create<AppState>()(
     }),
     {
       name: 'theweekendcalendar-storage', // unique name for the storage
-      partialize: (state) => ({ 
+      storage: createJSONStorage(() => AsyncStorage), // use AsyncStorage
+      partialize: (state) => ({
         theme: state.theme,
         language: state.language,
         notificationsEnabled: state.notificationsEnabled,
         hapticsEnabled: state.hapticsEnabled
       }), // only persist specific parts of the state
+      onRehydrateStorage: () => (state) => {
+        // Optional: Add logging or error handling for rehydration
+        console.log('Store rehydrated with state:', state);
+      },
     }
   )
 );

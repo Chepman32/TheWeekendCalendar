@@ -1,55 +1,85 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity } from 'react-native';
+import { Text, StyleSheet, TextInput, FlatList, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useThemeContext } from '../components/ThemeContext';
+import useTranslation from '../hooks/useTranslation';
 
 // Sample country data - in a real app this would come from an API
 const countries = [
-  { code: 'US', name: 'United States' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'FR', name: 'France' },
-  { code: 'JP', name: 'Japan' },
-  { code: 'AU', name: 'Australia' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'BR', name: 'Brazil' },
-  { code: 'IN', name: 'India' },
-  { code: 'CN', name: 'China' },
+  { code: 'US', translationKey: 'country_US' },
+  { code: 'GB', translationKey: 'country_GB' },
+  { code: 'DE', translationKey: 'country_DE' },
+  { code: 'FR', translationKey: 'country_FR' },
+  { code: 'JP', translationKey: 'country_JP' },
+  { code: 'AU', translationKey: 'country_AU' },
+  { code: 'CA', translationKey: 'country_CA' },
+  { code: 'BR', translationKey: 'country_BR' },
+  { code: 'IN', translationKey: 'country_IN' },
+  { code: 'CN', translationKey: 'country_CN' },
 ];
 
 const CountrySelectorScreen = ({ navigation }: any) => {
+  const { colors } = useThemeContext();
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCountry, setSelectedCountry] = useState<{code: string, name: string} | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<{code: string, translationKey: string} | null>(null);
+
+  // Safely get translations with fallbacks
+  const getText = (key: string, fallback: string = key) => {
+    try {
+      return t ? t(key) : fallback;
+    } catch (error) {
+      console.warn('Translation error for key:', key, error);
+      return fallback;
+    }
+  };
+
+  // Get translated country name
+  const getCountryName = (country: {code: string, translationKey: string}) => {
+    return getText(country.translationKey, country.code);
+  };
 
   const filteredCountries = countries.filter(country =>
-    country.name.toLowerCase().includes(searchQuery.toLowerCase())
+    getCountryName(country).toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleCountrySelect = (country: {code: string, name: string}) => {
+  const handleCountrySelect = (country: {code: string, translationKey: string}) => {
     setSelectedCountry(country);
     // Navigate to weekend list with selected country
     navigation.navigate('WeekendList', { countryCode: country.code });
   };
 
-  const renderCountryItem = ({ item }: { item: {code: string, name: string} }) => (
+  const renderCountryItem = ({ item }: { item: {code: string, translationKey: string} }) => (
     <TouchableOpacity
       style={[
         styles.countryItem,
-        selectedCountry?.code === item.code && styles.selectedCountry
+        {
+          backgroundColor: colors.card,
+          borderColor: selectedCountry?.code === item.code ? colors.primary : colors.border
+        }
       ]}
       onPress={() => handleCountrySelect(item)}
     >
-      <Text style={styles.countryName}>{item.name}</Text>
-      <Text style={styles.countryCode}>{item.code}</Text>
+      <Text style={[styles.countryName, { color: colors.text }]}>{getCountryName(item)}</Text>
+      <Text style={[styles.countryCode, { color: colors.textSecondary }]}>{item.code}</Text>
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Select a Country</Text>
-      <Text style={styles.subtitle}>Choose a country to see its public holidays</Text>
-      
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <Text style={[styles.title, { color: colors.text }]}>{getText('selectCountry', 'Select a Country')}</Text>
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        {getText('searchCountries', 'Search countries...')}
+      </Text>
+
       <TextInput
-        style={styles.searchInput}
-        placeholder="Search countries..."
+        style={[styles.searchInput, {
+          backgroundColor: colors.card,
+          borderColor: colors.border,
+          color: colors.text
+        }]}
+        placeholder={getText('searchCountries', 'Search countries...')}
+        placeholderTextColor={colors.textSecondary}
         value={searchQuery}
         onChangeText={setSearchQuery}
       />
@@ -60,44 +90,38 @@ const CountrySelectorScreen = ({ navigation }: any) => {
         renderItem={renderCountryItem}
         style={styles.countryList}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
     padding: 20,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
     marginBottom: 5,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
     textAlign: 'center',
     marginBottom: 20,
   },
   searchInput: {
     height: 50,
-    borderColor: '#ddd',
     borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 15,
     marginBottom: 20,
-    backgroundColor: 'white',
     fontSize: 16,
   },
   countryList: {
     flex: 1,
   },
   countryItem: {
-    backgroundColor: 'white',
     padding: 15,
     marginBottom: 10,
     borderRadius: 10,
@@ -109,19 +133,14 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
-  },
-  selectedCountry: {
-    borderColor: '#007AFF',
-    borderWidth: 2,
+    borderWidth: 1,
   },
   countryName: {
     fontSize: 18,
     fontWeight: '500',
-    color: '#333',
   },
   countryCode: {
     fontSize: 16,
-    color: '#666',
   },
 });
 

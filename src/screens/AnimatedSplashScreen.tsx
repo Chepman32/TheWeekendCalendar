@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -83,7 +84,7 @@ const AnimatedSplashScreen: React.FC<AnimatedSplashScreenProps> = ({ onAnimation
   }, [dot1Opacity, dot2Opacity, dot3Opacity, onAnimationComplete, opacity, scale, taglineOpacity]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {/* Animated Logo Placeholder */}
       <Animated.View style={[styles.logoPlaceholder, logoStyle]}>
         <Text style={styles.logoText}>📅</Text>
@@ -108,7 +109,7 @@ const AnimatedSplashScreen: React.FC<AnimatedSplashScreenProps> = ({ onAnimation
         <Animated.View style={[styles.loaderDot, dot2Style]} />
         <Animated.View style={[styles.loaderDot, dot3Style]} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

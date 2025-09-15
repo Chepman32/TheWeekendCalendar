@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const HolidayDetailScreen = ({ route }: any) => {
   const { weekend, countryCode } = route.params || {};
@@ -16,8 +17,9 @@ const HolidayDetailScreen = ({ route }: any) => {
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView style={styles.container}>
+        <View style={styles.header}>
         <Text style={styles.holidayName}>{weekend?.holidayName}</Text>
         <Text style={styles.countryCode}>{countryCode}</Text>
       </View>
@@ -65,11 +67,15 @@ const HolidayDetailScreen = ({ route }: any) => {
       <TouchableOpacity style={styles.planButton}>
         <Text style={styles.planButtonText}>Plan This Trip</Text>
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',

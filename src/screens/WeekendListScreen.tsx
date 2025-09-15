@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Sample weekend data - in a real app this would come from an API
 const sampleWeekends = [
@@ -60,7 +61,7 @@ const WeekendListScreen = ({ route, navigation }: any) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Long Weekends in {countryCode}</Text>
       <Text style={styles.subtitle}>Plan your next vacation</Text>
       
@@ -71,7 +72,7 @@ const WeekendListScreen = ({ route, navigation }: any) => {
         style={styles.weekendList}
         contentContainerStyle={styles.listContent}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
