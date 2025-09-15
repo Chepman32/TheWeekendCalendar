@@ -5,7 +5,6 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
-  Easing,
   runOnJS,
 } from 'react-native-reanimated';
 import LottieView from 'lottie-react-native';
@@ -81,7 +80,7 @@ const AnimatedSplashScreen: React.FC<AnimatedSplashScreenProps> = ({ onAnimation
     setTimeout(() => {
       runOnJS(onAnimationComplete)();
     }, 3000);
-  }, []);
+  }, [dot1Opacity, dot2Opacity, dot3Opacity, onAnimationComplete, opacity, scale, taglineOpacity]);
 
   return (
     <View style={styles.container}>

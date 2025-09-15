@@ -12,9 +12,12 @@ const HomeScreen = () => {
         Discover upcoming public holidays and plan your long weekends
       </Text>
       
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.button}
-        onPress={() => navigation.navigate('CountrySelector' as never)}
+        onPress={() => {
+          // Navigate to the Countries tab in the nested navigator
+          navigation.navigate('MainTabs', { screen: 'Countries' });
+        }}
       >
         <Text style={styles.buttonText}>Get Started</Text>
       </TouchableOpacity>

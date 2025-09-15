@@ -26,8 +26,8 @@ const SettingsScreen = () => {
     { code: 'ua', name: 'Українська' },
   ];
 
-  const [selectedTheme, setSelectedTheme] = useState('light');
-  const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const [_selectedTheme, setSelectedTheme] = useState('light');
+  const [_selectedLanguage, setSelectedLanguage] = useState('en');
 
   const toggleDarkMode = () => setDarkMode(!darkMode);
   const toggleNotifications = () => setNotifications(!notifications);
@@ -52,9 +52,16 @@ const SettingsScreen = () => {
         
         <View style={styles.settingRow}>
           <Text style={styles.settingLabel}>Theme</Text>
-          <TouchableOpacity style={styles.selector}>
+          <TouchableOpacity 
+            style={styles.selector}
+            onPress={() => {
+              // In a real app, this would open a theme picker
+              const nextTheme = themes[(themes.findIndex(t => t.id === _selectedTheme) + 1) % themes.length];
+              setSelectedTheme(nextTheme.id);
+            }}
+          >
             <Text style={styles.selectorText}>
-              {themes.find(t => t.id === selectedTheme)?.name || 'Light'}
+              {themes.find(t => t.id === _selectedTheme)?.name || 'Light'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -65,9 +72,16 @@ const SettingsScreen = () => {
         
         <View style={styles.settingRow}>
           <Text style={styles.settingLabel}>App Language</Text>
-          <TouchableOpacity style={styles.selector}>
+          <TouchableOpacity 
+            style={styles.selector}
+            onPress={() => {
+              // In a real app, this would open a language picker
+              const nextLanguage = languages[(languages.findIndex(l => l.code === _selectedLanguage) + 1) % languages.length];
+              setSelectedLanguage(nextLanguage.code);
+            }}
+          >
             <Text style={styles.selectorText}>
-              {languages.find(l => l.code === selectedLanguage)?.name || 'English'}
+              {languages.find(l => l.code === _selectedLanguage)?.name || 'English'}
             </Text>
           </TouchableOpacity>
         </View>

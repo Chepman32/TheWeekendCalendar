@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 
 // Sample weekend data - in a real app this would come from an API
@@ -31,7 +31,7 @@ const sampleWeekends = [
 
 const WeekendListScreen = ({ route, navigation }: any) => {
   const { countryCode } = route.params || { countryCode: 'US' };
-  const [weekends, setWeekends] = useState(sampleWeekends);
+  const [weekends] = useState(sampleWeekends);
 
   const handleWeekendPress = (weekend: any) => {
     navigation.navigate('HolidayDetail', { weekend, countryCode });
