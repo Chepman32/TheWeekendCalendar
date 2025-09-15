@@ -1,44 +1,46 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-// Sample weekend data - in a real app this would come from an API
-const sampleWeekends = [
-  {
-    id: '1',
-    startDate: '2025-10-10',
-    endDate: '2025-10-13',
-    days: 4,
-    holidayName: 'Indigenous People\'s Day',
-    isLongWeekend: true,
-  },
-  {
-    id: '2',
-    startDate: '2025-11-27',
-    endDate: '2025-11-30',
-    days: 4,
-    holidayName: 'Thanksgiving',
-    isLongWeekend: true,
-  },
-  {
-    id: '3',
-    startDate: '2025-12-24',
-    endDate: '2025-12-26',
-    days: 3,
-    holidayName: 'Christmas',
-    isLongWeekend: true,
-  },
-];
+import { getLongWeekends } from '../services/holidayService';
+import { Weekend } from '../types';
+import useAppStore from '../store/appStore';
+import { mapAppLanguageToISO639 } from '../utils/languageUtils';
 
 const WeekendListScreen = ({ route, navigation }: any) => {
   const { countryCode } = route.params || { countryCode: 'US' };
-  const [weekends] = useState(sampleWeekends);
+  const [weekends, setWeekends] = useState<Weekend[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const currentYear = new Date().getFullYear();
+  const { language } = useAppStore();
 
-  const handleWeekendPress = (weekend: any) => {
+  // Fetch weekends on component mount or when countryCode/language changes
+  useEffect(() => {
+    const fetchWeekends = async () => {
+      try {
+        setLoading(true);
+        setErrorMessage(null);
+        const apiLanguage = mapAppLanguageToISO639(language);
+        const fetchedWeekends = await getLongWeekends(countryCode, currentYear, apiLanguage);
+        setWeekends(fetchedWeekends);
+      } catch (fetchError) {
+        console.error('Failed to fetch weekends:', fetchError);
+        setErrorMessage('Failed to load long weekends. Please try again.');
+        // Set empty array as fallback
+        setWeekends([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchWeekends();
+  }, [countryCode, currentYear, language]);
+
+  const handleWeekendPress = (weekend: Weekend) => {
     navigation.navigate('HolidayDetail', { weekend, countryCode });
   };
 
-  const renderWeekendItem = ({ item }: { item: any }) => (
+  const renderWeekendItem = ({ item }: { item: Weekend }) => (
     <TouchableOpacity 
       style={styles.weekendItem}
       onPress={() => handleWeekendPress(item)}
@@ -60,17 +62,39 @@ const WeekendListScreen = ({ route, navigation }: any) => {
     </TouchableOpacity>
   );
 
+  if (loading) {
+    return (
+      <SafeAreaView style={[styles.container, styles.centered]}>
+        <ActivityIndicator size="large" color="#007AFF" />
+        <Text style={styles.loadingText}>Loading long weekends...</Text>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Long Weekends in {countryCode}</Text>
+      <Text style={styles.title}>Long Weekends in {countryCode} ({currentYear})</Text>
       <Text style={styles.subtitle}>Plan your next vacation</Text>
-      
+
+      {errorMessage && (
+        <Text style={styles.errorText}>
+          {errorMessage}
+        </Text>
+      )}
+
       <FlatList
         data={weekends}
         keyExtractor={(item) => item.id}
         renderItem={renderWeekendItem}
         style={styles.weekendList}
         contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>
+              {errorMessage ? 'Unable to load weekends' : 'No long weekends found for this year.'}
+            </Text>
+          </View>
+        }
       />
     </SafeAreaView>
   );
@@ -81,6 +105,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f5',
     padding: 20,
+  },
+  centered: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   title: {
     fontSize: 24,
@@ -151,6 +179,31 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 12,
     fontWeight: '600',
+  },
+  errorText: {
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 10,
+    padding: 10,
+    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+    borderRadius: 5,
+    color: '#ff6b6b',
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#666',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
   },
 });
 
